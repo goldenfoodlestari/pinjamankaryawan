@@ -173,8 +173,11 @@ $("daftarK").onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.id)e.target.clic
 $("lonceng").onclick=async()=>{$("notif").hidden=!$("notif").hidden;if(!$("notif").hidden)await db.from("notif").update({dibaca:true}).eq("dibaca",false);else notif()};
 $("keDaftar").onclick=$("keMasuk").onclick=e=>{e.preventDefault();$("masuk").hidden=!$("masuk").hidden;$("daftar").hidden=!$("daftar").hidden};
 const jeda=ms=>new Promise(r=>setTimeout(r,ms));
+async function masukAkun(n,password){let r=await db.auth.signInWithPassword({email:email(n),password});
+if(r.error&&!n.includes("@")){const a=await db.rpc("email_admin",{p_nama:n});if(a.data)r=await db.auth.signInWithPassword({email:a.data,password})}
+return r}
 $("masuk").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("muat"),t=$("muatTeks");m.className="";m.hidden=false;t.textContent="Memverifikasi akun...";
-let r;try{[r]=await Promise.all([db.auth.signInWithPassword({email:email(f.namedItem("id").value.trim()),password:f.namedItem("sandi").value}),jeda(1800)])}catch(x){r={error:x}}
+let r;try{[r]=await Promise.all([masukAkun(f.namedItem("id").value.trim(),f.namedItem("sandi").value),jeda(1800)])}catch(x){r={error:x}}
 if(r.error){m.hidden=true;$("pop").className="gagal";await pop("Gagal masuk. Periksa nama, kata sandi, dan koneksi internet.","❌");$("pop").className="";return}
 m.className="ok";t.textContent="✓ Berhasil masuk";await jeda(900);location.reload()};
 $("daftar").onsubmit=async e=>{e.preventDefault();const{sandi,...d}=Object.fromEntries(new FormData(e.target));
