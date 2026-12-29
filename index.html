@@ -78,6 +78,9 @@ body:not(.tamu) main{max-width:1500px;padding-left:260px}body:not(.tamu) header>
 @keyframes muncul{from{opacity:0;transform:scale(.5)}}@keyframes pantul{from{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.25)}}
 #pop>div{max-width:min(360px,90vw)}#pop.gagal>div{border-top:8px solid #c62020;animation:muncul .35s both,goyang .5s .35s}
 @keyframes goyang{20%,60%{transform:translateX(-14px)}40%,80%{transform:translateX(14px)}}
+@media screen and (max-width:599px){
+.box{zoom:.78;margin:16px}.box input,.box select{font-size:20px}
+body:not(.tamu) header>*,body:not(.tamu) main>:not(#lembar):not(#nav){zoom:.8}#nav{font-size:14px}#cari{font-size:20px}}
 @media print{body:not(.tamu) main>*{zoom:1}#profil,header,main>:not(#lembar),.bar{display:none!important}#lembar:not(:empty){position:static;overflow:visible;background:none;padding:0}body{background:#fff}main{padding:0}.wrap{overflow:visible}.kertas{width:100%;padding:0}@page{size:A4;margin:16mm}}
 </style></head><body>
 <header><div class="merek"><img src="logo.png" alt=""><b>Aplikasi Pengajuan Pinjaman<small>CV Golden Food Lestari</small></b></div><input id="cari" type="search" placeholder="Cari nama atau keperluan..." hidden><div id="akun" hidden><button id="lonceng">🔔 <span id="jml"></span></button> <button id="avatar" aria-label="Akun"></button></div></header>
