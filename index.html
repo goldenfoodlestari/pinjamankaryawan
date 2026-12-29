@@ -100,7 +100,7 @@ body:not(.tamu) header>*,body:not(.tamu) main>:not(#lembar):not(#nav){zoom:.8}#n
 </main><div id="muat" role="status" hidden><div><div class="putar"><img src="logo.png" alt=""></div><span id="muatTeks"></span></div></div><div id="baru" class="modal" role="dialog" aria-modal="true" hidden><div class="box" style="animation:muncul .45s both"><form id="formBaru"><h3>Buat kata sandi baru</h3><label>Kata sandi baru<input id="s1" type="password" minlength="8" autocomplete="new-password" required></label><label>Konfirmasi kata sandi baru<input id="s2" type="password" minlength="8" autocomplete="new-password" required></label><button>Simpan</button><button type="button" id="batalBaru">Batal</button></form></div></div><div id="tanya" class="modal" role="dialog" aria-modal="true" hidden><div><b>❓</b><p>Batalkan pengajuan kasbon?</p><button id="tidak">Kembali</button> <button id="ya" class="merah">Ya, batalkan</button></div></div><div id="pop" hidden><div><b>✅</b><span id="popTeks"></span></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="config.js"></script>
 <script>
-const $=i=>document.getElementById(i),db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY),DOMAIN="@gflsolo.com";
+const $=i=>document.getElementById(i),db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{storage:window.sessionStorage}}),DOMAIN="@gflsolo.com";
 const email=i=>i.includes("@")?i:i.toLowerCase().replace(/[^a-z0-9._]/g,"")+DOMAIN;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const tgl=d=>d?new Date(d).toLocaleDateString("id-ID"):"";
