@@ -81,6 +81,13 @@ body:not(.tamu) main{max-width:1500px;padding-left:260px}body:not(.tamu) header>
 @media screen and (max-width:599px){
 .box{zoom:.78;margin:16px}.box input,.box select{font-size:20px}
 body:not(.tamu) header>*,body:not(.tamu) main>:not(#lembar):not(#nav){zoom:.8}#nav{font-size:14px}#cari{font-size:20px}}
+#lonceng{position:relative}#jml:not(:empty){position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#d62828;color:#fff;font:700 12px/22px sans-serif;animation:muncul .4s both}
+#lonceng.goyang{animation:lonceng 1s}@keyframes lonceng{15%,45%,75%{transform:rotate(18deg)}30%,60%,90%{transform:rotate(-18deg)}}
+#notif{position:fixed;top:84px;right:24px;width:360px;max-width:calc(100vw - 32px);max-height:70vh;padding:0 12px 12px;border:0;border-radius:22px;background:#fffaf6;box-shadow:0 18px 45px #0005;font-size:14px;animation:turun .35s both;z-index:9}
+@keyframes turun{from{opacity:0;transform:translateY(-16px) scale(.96)}}@keyframes geser{from{opacity:0;transform:translateX(30px)}}
+.nkepala{position:sticky;top:0;background:#fffaf6;display:flex;justify-content:space-between;align-items:center;padding:14px 4px 10px;font-size:18px;color:#4a2210}.nkepala button{font-size:12px;padding:6px 12px;border-radius:20px;background:#f3e3d6;color:#4a2210}
+.nitem{display:flex;gap:12px;background:#fff;border:1px solid #f0e2d6;border-radius:14px;padding:12px;margin-top:8px;line-height:1.45;animation:geser .4s both}.nitem.baru{background:#fff0e0;border-left:5px solid #d9822b;font-weight:600}
+.nitem i{font-style:normal;width:36px;height:36px;flex:none;border-radius:50%;background:#f7ede5;display:grid;place-items:center}.nitem small{display:block;color:#8a7568;font-weight:400;margin-top:2px}.kosong{text-align:center;color:#8a7568}
 @media print{body:not(.tamu) main>*{zoom:1}#profil,header,main>:not(#lembar),.bar{display:none!important}#lembar:not(:empty){position:static;overflow:visible;background:none;padding:0}body{background:#fff}main{padding:0}.wrap{overflow:visible}.kertas{width:100%;padding:0}@page{size:A4;margin:16mm}}
 </style></head><body>
 <header><div class="merek"><img src="logo.png" alt=""><b>Aplikasi Pengajuan Pinjaman<small>CV Golden Food Lestari</small></b></div><input id="cari" type="search" placeholder="Cari nama atau keperluan..." hidden><div id="akun" hidden><button id="lonceng">🔔 <span id="jml"></span></button> <button id="avatar" aria-label="Akun"></button></div></header>
@@ -141,8 +148,15 @@ data=cek(await db.from("kasbon").select("*").order("id",{ascending:false}));
 if(me.role!=="karyawan"){const o=await db.rpc("daftar_karyawan");if(o.error)alert("Folder karyawan gagal dimuat: "+o.error.message);orang=o.data||[]}
 if(me.role==="hrd"){const x=await db.rpc("daftar_reset");resets=x.data||[]}
 tabel();beranda();notif()}
+let jumlah=0,isiLama="";
 async function notif(){const n=cek(await db.from("notif").select("*").order("id",{ascending:false}).limit(20));
-$("jml").textContent=n.filter(x=>!x.dibaca).length||"";$("notif").innerHTML=n.map(x=>`<p>${x.dibaca?esc(x.pesan):"<b>"+esc(x.pesan)+"</b>"}<br><small>${tgl(x.waktu)}</small></p>`).join("")||"Belum ada notifikasi."}
+const unik=[...new Map(n.slice().reverse().map(x=>[x.pesan,x])).values()].reverse().slice(0,10),baru=unik.filter(x=>!x.dibaca).length;
+$("jml").textContent=baru||"";if(baru>jumlah){const l=$("lonceng");l.classList.remove("goyang");void l.offsetWidth;l.classList.add("goyang")}jumlah=baru;
+const ikon=p=>/DITOLAK/.test(p)?"❌":/DITERIMA|sudah /.test(p)?"✅":/KATA SANDI|kata sandi/.test(p)?"🔑":"📄";
+const html='<div class="nkepala"><b>Notifikasi</b>'+(unik.length?'<button id="bersih">Hapus semua</button>':'')+'</div>'+(unik.map((x,i)=>`<div class="nitem${x.dibaca?"":" baru"}" style="animation-delay:${i*60}ms"><i>${ikon(x.pesan)}</i><div>${esc(x.pesan)}<small>${new Date(x.waktu).toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</small></div></div>`).join("")||'<p class="kosong">🔔<br>Belum ada notifikasi.</p>');
+if(html!==isiLama)$("notif").innerHTML=isiLama=html}
+$("notif").onclick=async e=>{e.stopPropagation();if(e.target.id!=="bersih")return;cek(await db.from("notif").delete().gte("id",0));notif()};
+document.addEventListener("click",e=>{if(!e.target.closest("#lonceng"))$("notif").hidden=true});
 let tab="beranda",tutup=false,folder="",orang=[],resets=[],mode="kasbon";
 function tabel(){const adm=me.role!=="karyawan",q=$("cari").value.toLowerCase();
 const kotak=(m,t,n,u)=>`<button data-mode="${m}" class="${mode===m?"aktif":""}"><i>📁</i><b>${t}</b><small>${n} ${u}</small></button>`;
