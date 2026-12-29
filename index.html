@@ -200,6 +200,10 @@ $("batalBaru").onclick=()=>$("baru").hidden=true;
 $("formBaru").onsubmit=async e=>{e.preventDefault();const a=$("s1").value;if(a!==$("s2").value)return alert("Konfirmasi kata sandi tidak sama.");
 const x=await db.rpc("klaim_sandi",{...klaim,p_sandi:a});if(x.error)return alert(x.error.message);
 localStorage.removeItem("tokenSandi");$("baru").hidden=true;await db.auth.signInWithPassword({email:x.data,password:a});await pop("Kata sandi baru tersimpan");location.reload()};
+const perangkat=localStorage.getItem("perangkat")||crypto.randomUUID();localStorage.setItem("perangkat",perangkat);
+const pegang=async()=>(await db.rpc("klaim_sesi",{p_id:perangkat})).data!==false;
+const PESAN_KUNCI="Akun ini sedang dipakai di perangkat lain. Logout dulu di sana, atau tunggu 3 menit.";
+const tendang=async()=>{await db.auth.signOut({scope:"local"});await pop(PESAN_KUNCI,"🔒");location.reload()};
 const jeda=ms=>new Promise(r=>setTimeout(r,ms));
 async function masukAkun(n,password){let r=await db.auth.signInWithPassword({email:email(n),password});
 if(r.error&&!n.includes("@")){const a=await db.rpc("email_admin",{p_nama:n});if(a.data)r=await db.auth.signInWithPassword({email:a.data,password})}
@@ -210,6 +214,7 @@ const c=p_token&&await db.rpc("cek_klaim",{p_email,p_token});if(!c||c.data!==tru
 klaim={p_email,p_token};$("baru").hidden=false;return}m.className="";m.hidden=false;t.textContent="Memverifikasi akun...";
 let r;try{[r]=await Promise.all([masukAkun(f.namedItem("id").value.trim(),f.namedItem("sandi").value),jeda(1800)])}catch(x){r={error:x}}
 if(r.error){m.hidden=true;$("pop").className="gagal";await pop("Gagal masuk. Periksa nama, kata sandi, dan koneksi internet.","❌");$("pop").className="";return}
+if(!await pegang()){await db.auth.signOut({scope:"local"});m.hidden=true;return pop(PESAN_KUNCI,"🔒")}
 m.className="ok";t.textContent="✓ Berhasil masuk";await jeda(900);location.reload()};
 $("daftar").onsubmit=async e=>{e.preventDefault();const{sandi,...d}=Object.fromEntries(new FormData(e.target));
 const r=await db.auth.signUp({email:email(d.nama),password:sandi,options:{data:d}});if(r.error)return alert(/already/i.test(r.error.message)?"Nama ini sudah terdaftar. Tambahkan nama belakang.":r.error.message);await pop("Akun berhasil dibuat","🎉");location.reload()};
@@ -224,11 +229,12 @@ $("lupa").onclick=async e=>{e.preventDefault();const n=$("masuk").elements.named
 $("gantiFoto").onclick=()=>{const i=document.createElement("input");i.type="file";i.accept="image/*";
 i.onchange=()=>{const g=new Image();g.onload=async()=>{const m=Math.min(g.width,g.height),c=document.createElement("canvas");c.width=c.height=256;c.getContext("2d").drawImage(g,(g.width-m)/2,(g.height-m)/2,m,m,0,0,256,256);
 const d=c.toDataURL("image/jpeg",.85);cek(await db.rpc("simpan_foto",{p:d}));me.foto=d;profil()};g.src=URL.createObjectURL(i.files[0])};i.click()};
-$("keluar").onclick=async()=>{await db.auth.signOut();location.reload()};
+$("keluar").onclick=async()=>{await db.rpc("lepas_sesi",{p_id:perangkat});await db.auth.signOut({scope:"local"});location.reload()};
 (async()=>{const{data:{session}}=await db.auth.getSession();if(!session){document.body.className="tamu";return $("masuk").hidden=false}
 const p=await db.from("profiles").select("*").eq("id",session.user.id).maybeSingle();if(p.error)return alert(p.error.message);
 if(!p.data){await db.auth.signOut();alert("Data akun tidak ditemukan. Silakan login lagi.");return location.reload()}
+if(!await pegang())return tendang();
 me=p.data;$("akun").hidden=false;$("nav").hidden=false;me.email=session.user.email;profil();
 if(me.role==="karyawan")$("nav").querySelector(".tambah").hidden=false;else{$("nav").querySelector(".tambah").hidden=true;}
-await muat();setInterval(muat,20000)})();
+await muat();setInterval(muat,20000);setInterval(async()=>{if(!await pegang())tendang()},30000)})();
 </script></body></html>
