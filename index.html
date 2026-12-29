@@ -135,7 +135,7 @@ if(baru){const f=$("kertas");f.oninput=()=>{const n=angka(f.jumlah.value);f.juml
 f.onsubmit=async e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f));v.jumlah=angka(v.jumlah);v.tenor_bulan=1;if(!v.jumlah)return alert("Isi besarnya pinjaman.");cek(await db.from("kasbon").insert(v));$("lembar").innerHTML="";pop("Pengajuan terkirim");muat()}}}
 function upload(){const i=document.createElement("input");i.type="file";i.accept="image/*";
 i.onchange=()=>{const g=new Image();g.onload=async()=>{const s=Math.min(1,400/g.width,250/g.height),c=document.createElement("canvas");c.width=g.width*s;c.height=g.height*s;c.getContext("2d").drawImage(g,0,0,c.width,c.height);
-const d=c.toDataURL("image/png");cek(await db.rpc("simpan_ttd",{p:d}));me.ttd=d;alert("TTD tersimpan. Klik Bubuhkan TTD.")};g.src=URL.createObjectURL(i.files[0])};i.click()}
+const d=c.toDataURL("image/png");if(d.length>=400000)return alert("Gambar TTD terlalu rumit. Pakai tanda tangan di latar putih polos atau transparan, lalu potong rapat.");cek(await db.rpc("simpan_ttd",{p:d}));me.ttd=d;alert("TTD tersimpan. Klik Bubuhkan TTD.")};g.src=URL.createObjectURL(i.files[0])};i.click()}
 const pop=(t,i="✅")=>new Promise(ok=>{$("popTeks").textContent=t;$("pop").querySelector("b").textContent=i;$("pop").hidden=false;setTimeout(()=>{$("pop").hidden=true;ok()},2000)});
 const tanya=()=>new Promise(ok=>{$("tanya").hidden=false;$("tidak").focus();const j=v=>{$("tanya").hidden=true;ok(v)};$("ya").onclick=()=>j(true);$("tidak").onclick=()=>j(false)});
 $("lembar").onclick=async e=>{const a=e.target.dataset.a,id=+$("lembar").dataset.id;if(!a)return;
@@ -144,7 +144,7 @@ if(a==="bubuh"){if(!me.ttd)return alert("Upload TTD dulu.");$("s_"+me.role).inne
 const setuju=a==="selesai";if(!setuju&&!confirm("Tolak pengajuan ini?"))return;
 cek(await db.rpc("putuskan",{p_id:id,p_setuju:setuju}));$("lembar").innerHTML="";setuju?pop("Pengajuan disetujui"):alert("Pengajuan ditolak.");muat()};
 async function muat(){
-data=cek(await db.from("kasbon").select("*").order("id",{ascending:false}));
+data=cek(await db.from("kasbon").select("id,user_id,nama,jabatan,divisi,jumlah,tenor_bulan,tgl_pelunasan,cara,keperluan,status,dibuat").order("id",{ascending:false}));
 if(me.role!=="karyawan"){const o=await db.rpc("daftar_karyawan");if(o.error)alert("Folder karyawan gagal dimuat: "+o.error.message);orang=o.data||[]}
 if(me.role==="hrd"){const x=await db.rpc("daftar_reset");resets=x.data||[]}
 tabel();beranda();notif()}
@@ -185,7 +185,7 @@ if(e.target.closest("[data-sandisaya]")){e.stopPropagation();return $("avatar").
 if(e.target.closest("[data-izin]")){cek(await db.rpc("izinkan_ganti",{p_id:e.target.closest("[data-izin]").dataset.izin}));await muat();return pop("Ubah kata sandi disetujui")}
 if(e.target.closest("[data-reset]")){const target=e.target.closest("[data-reset]").dataset.reset;const p=prompt("Kata sandi sementara (minimal 8 karakter). Pastikan yang meminta benar karyawan tersebut.");if(!p)return;if(p.length<8)return alert("Minimal 8 karakter.");cek(await db.rpc("reset_sandi",{p_id:target,p_sandi:p}));cek(await db.rpc("izinkan_ganti",{p_id:target}));await muat();return pop("Kata sandi berhasil direset")}
 const f=e.target.closest("[data-folder]");if(f){folder=folder===f.dataset.folder?"":f.dataset.folder;return tabel()}
-const k=data.find(k=>k.id==e.target.closest("[data-id]")?.dataset.id);if(k)buka(k)};
+const id=e.target.closest("[data-id]")?.dataset.id;if(id)buka(cek(await db.from("kasbon").select("*").eq("id",id).single()))};
 $("daftarK").onkeydown=e=>{if(e.key==="Enter"&&e.target.dataset.id)e.target.click()};
 $("lonceng").onclick=async()=>{$("notif").hidden=!$("notif").hidden;if(!$("notif").hidden)await db.from("notif").update({dibaca:true}).eq("dibaca",false);else notif()};
 $("keDaftar").onclick=$("keMasuk").onclick=e=>{e.preventDefault();$("masuk").hidden=!$("masuk").hidden;$("daftar").hidden=!$("daftar").hidden};
